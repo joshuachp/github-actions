@@ -1,12 +1,38 @@
+[workspace]
+# Disable git releases for all packages by default
+git_release_enable = false
+# Disable git tags for all packages by default
+git_tag_enable = false
+git_release_body = """
+{{ package | replace(from='-', to=' ') | capitalize }} v{{ version }} release.
+
+# Changelog
+{{ changelog }}
+"""
+changelog_update = false
+repo_url = "@REPO_URL@"
+# @IS_A_BINARYS@
+semver_check = true
+
+[[package]]
+name = "@MAIN_CRATE@"
+git_release_name = "v{{ version }}"
+git_tag_name = "v{{ version }}"
+git_tag_enable = true
+git_release_enable = true
+changelog_update = true
+changelog_path = "./CHANGELOG.md"
+
 [changelog]
 trim = false
 protect_breaking_commits = true
+# @CHANGELOG@
 header = """# Changelog
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 """
 
 body = """
@@ -34,7 +60,7 @@ body = """
     - {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message }}
 {% endif -%}
 {% endfor -%}
-{% endfor %}
+{% endfor -%}
 """
 
 commit_parsers = [
