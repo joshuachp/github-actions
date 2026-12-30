@@ -16,9 +16,9 @@ coverage:
 
 # Test files aren't important for coverage
 ignore:
-  - "tests"
+  - "**/tests/**"
   - "e2e-test"
-  - "benches"
+  - "**/benches/**"
 
 # Make comments less noisy
 comment:
@@ -50,4 +50,9 @@ component_management:
     - component_id: "@OTHER_CRATE@"
       name: "@OTHER_CRATE@"
       paths:
-        - "@OTHER_CRATE_PATH@"
+        - "@OTHER_CRATE@/src/**"
+        - "@OTHER_CRATE@/src/*"
+      statuses:
+        - type: project
+          target: auto
+        - type: patch

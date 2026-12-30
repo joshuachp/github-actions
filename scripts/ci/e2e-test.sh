@@ -10,4 +10,5 @@ if [[ -n ${RUNNER_DEBUG:-} ]]; then
     set -x
 fi
 
-cargo run --locked -p e2e-test -- run
+# Command that runs the end-to-end tests, also enable the e2e-test job in ci.yaml
+@E2E_COMMAND@

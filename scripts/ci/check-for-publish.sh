@@ -19,14 +19,29 @@ workingDir="$target_dir/check-publish"
 rm -rf "$workingDir" || true
 mkdir -p "$workingDir"
 
-# List files in a package
+# List the name and the directory of each crate, the directory is empty for a crate in the root
+#
+# It includes the crates that are not published, since the workspace needs all its members
+listCrates() {
+    cargo metadata --no-deps --format-version 1 |
+        jq --raw-output '
+            (.workspace_root + "/") as $root
+            | .packages[]
+            | [.name, (.manifest_path | ltrimstr($root) | rtrimstr("Cargo.toml"))]
+            | @tsv
+        '
+}
+
+# List files in a package, with the path relative to the workspace
 listPackage() {
-    cargo package --allow-dirty -l -p "$1" | xargs -I '{}' echo "$1/{}"
+    cargo package --allow-dirty -l -p "$1" | sed "s|^|$2|"
 }
 
 pkgsFiles=$(
-    cat <(cargo package --allow-dirty -l -p "@MAIN_CRATE@") \
-        <(listPackage "@CRATE@") |
+    listCrates |
+        while IFS=$'\t' read -r name dir; do
+            listPackage "$name" "$dir" </dev/null
+        done |
         sort -i |
         uniq
 )
@@ -43,6 +58,11 @@ if [[ -z $toCopy ]]; then
 fi
 
 cp -v Cargo.toml Cargo.lock "$workingDir"
+
+# The crates can use the README of the workspace
+if [[ -f README.md ]]; then
+    cp -v README.md "$workingDir"
+fi
 
 echo "$toCopy" | while read -r file; do
     parent=$(dirname "$file")

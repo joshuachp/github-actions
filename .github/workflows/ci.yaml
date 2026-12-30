@@ -52,7 +52,9 @@ jobs:
 
   e2e-test:
     needs: setup
-    if: needs.setup.outputs.is-crate == 'true'
+    # Disabled until the command in scripts/ci/e2e-test.sh is set, to enable it use:
+    # needs.setup.outputs.is-crate == 'true'
+    if: false
     uses: $/.github/workflows/e2e-test.yaml
 
   multi-platform:
