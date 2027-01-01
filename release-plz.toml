@@ -14,6 +14,7 @@ repo_url = "@REPO_URL@"
 # @IS_A_BINARYS@
 semver_check = true
 
+# Only the main crate has a tag, a release and a changelog, they are for the whole repository
 [[package]]
 name = "@MAIN_CRATE@"
 git_release_name = "v{{ version }}"
@@ -22,6 +23,15 @@ git_tag_enable = true
 git_release_enable = true
 changelog_update = true
 changelog_path = "./CHANGELOG.md"
+# All the other published crates, remove it if there is only one crate
+changelog_include = ["@OTHER_CRATE@"]
+version_group = "@MAIN_CRATE@"
+
+# Repeat it for each of the other published crates, or remove it if there is only one crate. Don't
+# enable the tag, the release or the changelog here.
+[[package]]
+name = "@OTHER_CRATE@"
+version_group = "@MAIN_CRATE@"
 
 [changelog]
 trim = false

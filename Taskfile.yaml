@@ -11,6 +11,10 @@ set: [errexit, nounset, pipefail]
 vars:
   MAIN_CRATE: "@MAIN_CRATE@"
   MSRV: 1.91
+  # Crates to check without the default features on the targets without the std
+  NO_STD_CRATES: "{{ .MAIN_CRATE }}"
+  # Crates to check with all the combinations of features, none of them can enable the std
+  NO_STD_POWERSET_CRATES: ""
 
 env:
   IS_CRATE:
@@ -19,6 +23,10 @@ env:
   IS_LIBRARY: false
   # @IS_NO_STD@
   IS_NO_STD: false
+  # @RUN_MIRI@
+  RUN_MIRI: false
+  # @RUN_LOOM@
+  RUN_LOOM: false
   # @IS_TEMPLATE@
   IS_TEMPLATE: true
   RUSTFLAGS: -D warnings
@@ -43,6 +51,8 @@ tasks:
       - task: cargo-features
       - task: cargo-msrv
       - task: cargo-no-std
+      - task: cargo-miri
+      - task: cargo-loom
 
   ci-matrix:
     desc: "Print the CI matrix of the ci tasks that apply"
@@ -157,13 +167,29 @@ tasks:
 
   cargo-no-std:
     if: '[[ "$IS_NO_STD" = "true" ]]'
-    desc: "Check that the crate builds on targets without the std"
+    desc: "Check that the crates build on targets without the std"
     vars:
       TARGETS: "aarch64-unknown-none thumbv7em-none-eabi"
     cmds:
       - cmd: rustup target add {{ .TARGETS }}
       - for: { var: TARGETS }
-        cmd: cargo check --locked --no-default-features --target '{{ .ITEM }}' -p '{{ .MAIN_CRATE }}'
+        cmd: |
+          for crate in {{ .NO_STD_CRATES }}; do
+            cargo check --locked --no-default-features --target '{{ .ITEM }}' -p "$crate"
+          done
+          for crate in {{ .NO_STD_POWERSET_CRATES }}; do
+            cargo hack check --locked --feature-powerset --target '{{ .ITEM }}' -p "$crate"
+          done
+
+  cargo-miri:
+    if: '[[ "$RUN_MIRI" = "true" ]]'
+    desc: "Check the unsafe code with Miri"
+    cmd: ./scripts/ci/miri.sh
+
+  cargo-loom:
+    if: '[[ "$RUN_LOOM" = "true" ]]'
+    desc: "Check the orders of the threads with loom"
+    cmd: ./scripts/ci/loom.sh
 
   cargo-minimal-versions:
     desc: "Check if the minimal versions are correct"

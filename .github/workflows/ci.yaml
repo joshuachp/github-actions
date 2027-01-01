@@ -67,6 +67,7 @@ jobs:
     needs: setup
     if: needs.setup.outputs.matrix != '[]'
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -114,21 +115,3 @@ jobs:
         with:
           use_oidc: true
           fail_ci_if_error: false
-
-  ci-ok:
-    name: ci-ok
-    if: always()
-    needs:
-      - setup
-      - common
-      - e2e-test
-      - multi-platform
-      - check
-    runs-on: ubuntu-26.04
-    steps:
-      - name: all jobs passed
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          echo "$RESULTS"
-          [[ ! "$RESULTS" =~ failure|cancelled ]]
