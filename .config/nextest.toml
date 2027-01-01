@@ -1,3 +1,7 @@
+[profile.default]
+# Terminate a test that hangs, even an async one that blocks its thread
+slow-timeout = { period = "30s", terminate-after = 2 }
+
 [profile.ci]
 global-timeout = "10m"
 retries = 3
